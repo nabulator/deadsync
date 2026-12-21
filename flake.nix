@@ -65,9 +65,8 @@
             // {
               inherit cargoArtifacts;
               postInstall = ''
-                # craneLib's source filter drops non-Rust files, so bundle assets
-                # from the flake source next to the binary.
-                cp -r --no-preserve=mode ${./assets} $out/bin/assets
+                # Keep the immutable asset tree as a declared runtime dependency.
+                ln -s ${./assets} "$out/bin/assets"
 
                 wrapProgram \
                   "$out/bin/deadsync" \
