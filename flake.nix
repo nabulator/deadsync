@@ -65,13 +65,17 @@
             // {
               inherit cargoArtifacts;
               postInstall = ''
-                # Keep the immutable asset tree as a declared runtime dependency.
                 ln -s ${./assets} "$out/bin/assets"
+
+                # Nix loader cannot resolve libraries from ICD manifests in /usr/share
+                VK_DRIVER_FILES=$(ls ${pkgs.mesa}/share/vulkan/icd.d/*.json | paste -sd:)
 
                 wrapProgram \
                   "$out/bin/deadsync" \
                   --set LD_LIBRARY_PATH ${commonArgs.LD_LIBRARY_PATH} \
-                  --set VK_LAYER_PATH ${commonArgs.VK_LAYER_PATH}
+                  --set-default ALSA_PLUGIN_DIR "${pkgs.alsa-plugins}/lib/alsa-lib" \
+                  --set VK_LAYER_PATH ${commonArgs.VK_LAYER_PATH} \
+                  --set VK_DRIVER_FILES "$VK_DRIVER_FILES"
               '';
             }
           );
